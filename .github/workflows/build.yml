@@ -1,0 +1,32 @@
+name: APK Olustur
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip varsa ac
+        run: |
+          if [ -f YuruyusKocu.zip ] && [ ! -f settings.gradle ]; then unzip -o YuruyusKocu.zip -d zip && cp -r zip/YuruyusKocu/. . ; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleRelease --no-daemon --stacktrace
+      - run: cp app/build/outputs/apk/release/app-release.apk YuruyusKocu.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YuruyusKocu-apk
+          path: YuruyusKocu.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Yuruyus Kocu v${{ github.run_number }}
+          files: YuruyusKocu.apk
